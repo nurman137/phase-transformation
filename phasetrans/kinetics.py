@@ -183,26 +183,33 @@ class KineticTracker:
         if t1 <= self.t:
             raise ValueError("time must increase between updates")
         t0, T0 = self.t, self.T
+        cooling = T1 <= T0
+        lo, hi = self.m.Ms, self.m.Ae3
+        # Only cooling cells holding austenite inside the diffusional range
+        # [Ms, Ae3] need fine sub-steps; martensite is closed-form in Tmin and
+        # austenitisation depends on temperature only.
+        seg = cooling & (self.A > 1e-12) & (np.minimum(T0, T1) < hi) & (np.maximum(T0, T1) > lo)
+        idx = np.flatnonzero(seg)
+        if idx.size:
+            dTe = np.abs(np.clip(T0[idx], lo, hi) - np.clip(T1[idx], lo, hi))
+            dT_lim = self.MAX_DT_K / max(float(dTe.max()), 1e-30)
+            G_seg = self.m.grain_size(self.peak_aus[idx])
         tau = 0.0                               # fraction of the frame done
         while tau < 1.0 - 1e-12:
-            Ta = T0 + tau * (T1 - T0)
-            active = (Ta < self.m.Ae3 + self.MAX_DT_K) & (self.A > 0) | (T1 > self.m.Ae1)
-            dT_full = np.abs(T1 - T0)
-            if np.any(active):
-                lim = self.MAX_DT_K / max(float(np.max(dT_full[active])), 1e-30)
-                G = self.m.grain_size(self.peak_aus)
-                k = np.maximum.reduce(self.m.rates(Ta, G))
-                kmax = float(np.max(np.where(active, k, 0.0)))
+            h = 1.0 - tau
+            if idx.size:
+                Ta = T0[idx] + tau * (T1[idx] - T0[idx])
+                kmax = float(np.max(np.maximum.reduce(self.m.rates(Ta, G_seg))))
+                lim = dT_lim
                 if kmax > 0:
                     lim = min(lim, self.MAX_DX / (kmax * (t1 - t0)))
-                h = min(1.0 - tau, max(lim, 1e-7))
-            else:
-                h = 1.0 - tau
+                h = min(h, max(lim, 1e-7))
             Tm = T0 + (tau + 0.5 * h) * (T1 - T0)
             tm = t0 + (tau + 0.5 * h) * (t1 - t0)
-            self._substep(Tm, h * (t1 - t0), tm, cooling=T1 <= T0)
+            self._substep(Tm, h * (t1 - t0), tm, cooling=cooling)
             tau += h
         self.t, self.T = t1, T1.copy()
+        self._austenitise(T1)                   # do not miss a peak at the frame end
         np.maximum(self.peak, T1, out=self.peak)
 
     # ------------------------------------------------------------------

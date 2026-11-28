@@ -192,8 +192,9 @@ integrasi, misalnya dengan probe per sel pada mesh kaki las yang halus.
 
 ## Rencana berikutnya
 
-1. **Adapter weldsim-cloud:** `KineticTracker` dipasang di `accepted_observer`, lalu
-   menghasilkan peta fasa penampang kaki las.
+1. **Adapter weldsim-cloud:** sudah tersedia di modul `weldsim.phase_map`. Modul ini
+   memasang `KineticTracker` di `accepted_observer`, atau memutar ulang arsip
+   `fields_*.npz`, lalu menghasilkan peta fasa per sel dan penampang kaki las.
 2. Verifikasi rumus Bs Kirkaldy dari paper asli, lalu kalibrasi dengan data CCT/SH-CCT
    DH36 dari literatur.
 3. Validasi dengan data kekerasan/metalografi DH36 bila tersedia.

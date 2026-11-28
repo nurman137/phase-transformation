@@ -131,3 +131,14 @@ def test_full_reaustenitisation_resets():
     r2 = simulate_cycle(DH36_TYPICAL, t2, T2)
     for k in PRODUCTS:
         assert r.fractions[k] == pytest.approx(r2.fractions[k], abs=0.01)
+
+
+def test_substep_refinement_converged(monkeypatch):
+    ts = [1, 5, 12.6, 60]
+    _, coarse = cct_family(DH36_TYPICAL, ts)
+    monkeypatch.setattr(KineticTracker, "MAX_DT_K", 0.5)
+    monkeypatch.setattr(KineticTracker, "MAX_DX", 0.005)
+    _, fine = cct_family(DH36_TYPICAL, ts)
+    for a, b in zip(coarse, fine):
+        for k in a["fractions"]:
+            assert a["fractions"][k] == pytest.approx(b["fractions"][k], abs=0.01)
