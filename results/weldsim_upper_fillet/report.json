@@ -1,0 +1,70 @@
+{
+  "status": "DEMO - empirical stage 1, not validated",
+  "composition": {
+    "C": 0.14,
+    "Si": 0.3,
+    "Mn": 1.4,
+    "P": 0.015,
+    "S": 0.005,
+    "Cu": 0.02,
+    "Ni": 0.02,
+    "Cr": 0.02,
+    "Mo": 0.005,
+    "V": 0.0,
+    "Nb": 0.03,
+    "Ti": 0.01,
+    "Al": 0.03,
+    "B": 0.0,
+    "N": 0.005,
+    "W": 0.0,
+    "As": 0.0,
+    "name": "DH36 typical (DEMO)",
+    "provenance": "DEMO assumption: typical values inside DH36 class limits; not a certificate",
+    "notes": [
+      "Replace with the mill certificate of the actual plate."
+    ]
+  },
+  "ce_iiw": 0.38099999999999995,
+  "pcm": 0.22266666666666668,
+  "cooling": {
+    "peak_C": 2668.77,
+    "peak_time_s": 2.4,
+    "t85_s": 2.224393480145043,
+    "rate700_K_s": 156.26000000000033,
+    "source": "thermal cycle"
+  },
+  "result": {
+    "zone": "FZ",
+    "peak_C": 2668.77,
+    "t85_s": 2.224393480145043,
+    "rate700_K_s": 156.26000000000033,
+    "austenite_fraction": 1.0,
+    "fractions": {
+      "ferrite": 0.0,
+      "pearlite": 0.0,
+      "bainite": 0.2925908076831111,
+      "martensite": 0.7074091923168889
+    },
+    "hv_maynier": 373.83711743869,
+    "hv_yurioka": 358.3522352877487,
+    "critical": {
+      "Ac1": 716.75,
+      "Ac3": 831.187855048489,
+      "Bs": 663.6450000000001,
+      "Ms": 436.58649999999994
+    },
+    "tM_s": 0.3643765046112509,
+    "tB_s": 44.049739756111116,
+    "warnings": [
+      "Yurioka IX-2058-03 coefficients fitted for weld metal C < 0.10 %: DEMO extrapolation",
+      "FZ: base-metal composition used; filler dilution not modelled",
+      "t8/5=2.22 s outside Yurioka range 5-160 s"
+    ]
+  },
+  "percent": {
+    "ferrite": 0.0,
+    "pearlite": 0.0,
+    "bainite": 29.3,
+    "martensite": 70.7
+  }
+}
