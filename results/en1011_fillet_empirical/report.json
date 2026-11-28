@@ -1,0 +1,76 @@
+{
+  "status": "DEMO - not validated",
+  "model": "empirical",
+  "composition": {
+    "C": 0.14,
+    "Si": 0.3,
+    "Mn": 1.4,
+    "P": 0.015,
+    "S": 0.005,
+    "Cu": 0.02,
+    "Ni": 0.02,
+    "Cr": 0.02,
+    "Mo": 0.005,
+    "V": 0.0,
+    "Nb": 0.03,
+    "Ti": 0.01,
+    "Al": 0.03,
+    "B": 0.0,
+    "N": 0.005,
+    "W": 0.0,
+    "As": 0.0,
+    "name": "DH36 typical (DEMO)",
+    "provenance": "DEMO assumption: typical values inside DH36 class limits; not a certificate",
+    "notes": [
+      "Replace with the mill certificate of the actual plate."
+    ]
+  },
+  "ce_iiw": 0.38099999999999995,
+  "pcm": 0.22266666666666668,
+  "cooling": {
+    "heat_input_kJ_mm": 1.5455999999999999,
+    "t85_3d_s": 5.476476923076922,
+    "t85_2d_s": 12.630518512327415,
+    "transition_thickness_mm": 18.223895018638295,
+    "regime": "2D",
+    "t85_s": 12.630518512327415,
+    "rate700_K_s": 33.56569797284793,
+    "efficiency": 0.7,
+    "process": "SMAW",
+    "joint": "fillet_t_joint",
+    "source": "EN 1011-2 Annex D"
+  },
+  "result": {
+    "zone": "CGHAZ",
+    "peak_C": 1350.0,
+    "t85_s": 12.630518512327415,
+    "rate700_K_s": 33.56569797284793,
+    "austenite_fraction": 1.0,
+    "fractions": {
+      "ferrite": 0.1693480128570945,
+      "pearlite": 0.037632891746021004,
+      "bainite": 0.6402427766591788,
+      "martensite": 0.15277631873770572
+    },
+    "hv_maynier": 259.3413509490598,
+    "hv_yurioka": 245.73933566802543,
+    "critical": {
+      "Ac1": 716.75,
+      "Ac3": 831.187855048489,
+      "Bs": 663.6450000000001,
+      "Ms": 436.58649999999994
+    },
+    "tM_s": 0.3643765046112509,
+    "tB_s": 44.049739756111116,
+    "warnings": [
+      "Yurioka IX-2058-03 coefficients fitted for weld metal C < 0.10 %: DEMO extrapolation",
+      "Austenite grain growth not modelled (hardenability may be underestimated)"
+    ]
+  },
+  "percent": {
+    "ferrite": 16.9,
+    "pearlite": 3.8,
+    "bainite": 64.0,
+    "martensite": 15.3
+  }
+}

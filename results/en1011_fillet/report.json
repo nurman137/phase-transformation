@@ -1,5 +1,6 @@
 {
-  "status": "DEMO - empirical stage 1, not validated",
+  "status": "DEMO - not validated",
+  "model": "kinetic",
   "composition": {
     "C": 0.14,
     "Si": 0.3,
@@ -39,37 +40,49 @@
     "joint": "fillet_t_joint",
     "source": "EN 1011-2 Annex D"
   },
+  "synthetic_cycle": {
+    "shape": "2D",
+    "t85_s": 12.630518512327415,
+    "peak_C": 1350.0
+  },
   "result": {
     "zone": "CGHAZ",
     "peak_C": 1350.0,
-    "t85_s": 12.630518512327415,
-    "rate700_K_s": 33.56569797284793,
-    "austenite_fraction": 1.0,
+    "grain_size_ASTM": 4.0,
+    "t85_s": 12.631324574853693,
+    "rate700_K_s": 34.00765826878754,
     "fractions": {
-      "ferrite": 0.1693480128570945,
-      "pearlite": 0.037632891746021004,
-      "bainite": 0.6402427766591788,
-      "martensite": 0.15277631873770572
+      "ferrite": 0.13528867603894404,
+      "pearlite": 0.029312145960586334,
+      "bainite": 0.8353991780004696,
+      "martensite": 0.0,
+      "austenite": 1.1102230246251565e-16
     },
-    "hv_maynier": 259.3413509490598,
-    "hv_yurioka": 245.73933566802543,
+    "start_C": {
+      "ferrite": 676.0516739881161,
+      "pearlite": 560.5291797785009,
+      "bainite": 547.5404318476834,
+      "martensite": null
+    },
+    "hv_maynier": 246.11586019847718,
     "critical": {
       "Ac1": 716.75,
       "Ac3": 831.187855048489,
-      "Bs": 663.6450000000001,
+      "Bs": 575.195,
       "Ms": 436.58649999999994
     },
-    "tM_s": 0.3643765046112509,
-    "tB_s": 44.049739756111116,
     "warnings": [
-      "Yurioka IX-2058-03 coefficients fitted for weld metal C < 0.10 %: DEMO extrapolation",
-      "Austenite grain growth not modelled (hardenability may be underestimated)"
+      "Li (1998) kinetics with DEMO grain-size table and Andrews Ae1/Ae3",
+      "Bs from Kirkaldy-Venugopalan form quoted from secondary memory (unverified)"
     ]
   },
   "percent": {
-    "ferrite": 16.9,
-    "pearlite": 3.8,
-    "bainite": 64.0,
-    "martensite": 15.3
-  }
+    "ferrite": 13.5,
+    "pearlite": 2.9,
+    "bainite": 83.5,
+    "martensite": 0.0,
+    "austenite": 0.0
+  },
+  "bs_model": "kirkaldy",
+  "cct_shape": "2D"
 }

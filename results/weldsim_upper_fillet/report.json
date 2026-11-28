@@ -1,5 +1,6 @@
 {
-  "status": "DEMO - empirical stage 1, not validated",
+  "status": "DEMO - not validated",
+  "model": "kinetic",
   "composition": {
     "C": 0.14,
     "Si": 0.3,
@@ -36,35 +37,42 @@
   "result": {
     "zone": "FZ",
     "peak_C": 2668.77,
+    "grain_size_ASTM": 3.0,
     "t85_s": 2.224393480145043,
     "rate700_K_s": 156.26000000000033,
-    "austenite_fraction": 1.0,
     "fractions": {
-      "ferrite": 0.0,
+      "ferrite": 0.020603209485173482,
       "pearlite": 0.0,
-      "bainite": 0.2925908076831111,
-      "martensite": 0.7074091923168889
+      "bainite": 0.08729608246067769,
+      "martensite": 0.8921007080541488,
+      "austenite": 1.1102230246251565e-16
     },
-    "hv_maynier": 373.83711743869,
-    "hv_yurioka": 358.3522352877487,
+    "start_C": {
+      "ferrite": 609.734,
+      "pearlite": null,
+      "bainite": 509.40599999999995,
+      "martensite": 434.915
+    },
+    "hv_maynier": 390.05728479134183,
     "critical": {
       "Ac1": 716.75,
       "Ac3": 831.187855048489,
-      "Bs": 663.6450000000001,
+      "Bs": 575.195,
       "Ms": 436.58649999999994
     },
-    "tM_s": 0.3643765046112509,
-    "tB_s": 44.049739756111116,
     "warnings": [
-      "Yurioka IX-2058-03 coefficients fitted for weld metal C < 0.10 %: DEMO extrapolation",
-      "FZ: base-metal composition used; filler dilution not modelled",
-      "t8/5=2.22 s outside Yurioka range 5-160 s"
+      "Li (1998) kinetics with DEMO grain-size table and Andrews Ae1/Ae3",
+      "Bs from Kirkaldy-Venugopalan form quoted from secondary memory (unverified)",
+      "FZ: base-metal composition used; filler dilution not modelled"
     ]
   },
   "percent": {
-    "ferrite": 0.0,
+    "ferrite": 2.1,
     "pearlite": 0.0,
-    "bainite": 29.3,
-    "martensite": 70.7
-  }
+    "bainite": 8.7,
+    "martensite": 89.2,
+    "austenite": 0.0
+  },
+  "bs_model": "kirkaldy",
+  "cct_shape": "3D"
 }

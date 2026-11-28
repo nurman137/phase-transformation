@@ -1,4 +1,4 @@
-# phase-transformation — prediksi fasa baja hasil las (tahap 1)
+# phase-transformation — prediksi fasa baja hasil las
 
 Paket Python `phasetrans` memprediksi persentase **ferrite, pearlite, bainite dan
 martensite** serta **kekerasan (HV)** pada satu titik logam las/HAZ, dari komposisi kimia
@@ -6,8 +6,17 @@ dan riwayat pendinginan. Paket ini dirancang untuk dipasangkan dengan
 [weldsim-cloud](https://github.com/nurman137/weldsim-cloud): weld sim menghitung suhu,
 `phasetrans` menghitung fasa.
 
-> **Status: tahap 1, empiris, DEMO.** Belum divalidasi dengan metalografi atau uji
-> kekerasan. Komposisi DH36 bawaan adalah nilai tipikal, bukan sertifikat material.
+Paket ini punya dua model:
+
+- **Kinetik (tahap 2, bawaan):** diagram TTT dihitung dari komposisi dengan model Li
+  et al. (1998). Transformasi diintegrasikan sepanjang kurva T(t) dengan aturan
+  aditivitas Scheil, dan martensit dihitung dengan Koistinen–Marburger. Model ini
+  menghasilkan diagram TTT, diagram CCT las, dan fraksi fasa untuk riwayat suhu apa
+  pun, termasuk multi-pass.
+- **Empiris (tahap 1, `--model empirical`):** fraksi martensit dari t8/5 (Yurioka).
+
+> **Status: DEMO.** Belum divalidasi dengan metalografi atau uji kekerasan. Komposisi
+> DH36 bawaan adalah nilai tipikal, bukan sertifikat material.
 
 ## Cara pakai
 
@@ -29,21 +38,30 @@ python -m phasetrans --weld --current 230 --voltage 24 --speed 2.5 \
 python -m phasetrans --curve examples/weldsim_upper_fillet.csv --output results/contoh
 ```
 
-Opsi `--composition file.json` memakai komposisi lain (wt%, kunci `C`, `Si`, `Mn`, ...).
-Opsi `--output` menulis `report.json`, `phase_vs_t85.png` dan (untuk `--curve`)
-`cooling_curve.png`.
+Opsi lain:
+- `--composition file.json` memakai komposisi lain (wt%, kunci `C`, `Si`, `Mn`, ...).
+- `--model empirical` memakai model tahap 1.
+- `--bs-model steven_haynes` memilih rumus Bs lain (lihat bagian Bs di bawah).
+- `--shape 2D|3D` menentukan bentuk kurva sintetis untuk `--t85`.
+- `--output` menulis `report.json`, `cct.png`, `ttt.png`, `phase_vs_t85.png`, dan
+  `cooling_curve.png`.
 
 API Python:
 
 ```python
-from phasetrans import DH36_TYPICAL, predict, summarize_cycle, ThermalTracker
-r = predict(DH36_TYPICAL, t85_s=12.6, rate700_K_s=33.6, peak_C=1350)
-r.percent()   # {'ferrite': 16.9, 'pearlite': 3.8, 'bainite': 64.0, 'martensite': 15.3}
+from phasetrans import DH36_TYPICAL, simulate_cycle, rosenthal_curve, predict
+t, T = rosenthal_curve(12.6, shape="2D")        # atau kurva T(t) dari weld sim
+simulate_cycle(DH36_TYPICAL, t, T).percent()
+# {'ferrite': 13.5, 'pearlite': 2.9, 'bainite': 83.5, 'martensite': 0.0, 'austenite': 0.0}
+predict(DH36_TYPICAL, 12.6).percent()           # model empiris tahap 1
 ```
 
-`ThermalTracker` menerima field suhu tiap langkah waktu, misalnya dari
-`accepted_observer` di weldsim-cloud. Tracker hanya menyimpan Tpeak, t8/5 dan laju di
-700 °C per sel, lalu `phase_map()` menghasilkan peta fasa 3D.
+Dua jenis tracker menerima field suhu setiap langkah waktu, misalnya dari
+`accepted_observer` di weldsim-cloud:
+- **`KineticTracker`** (tahap 2) menyimpan keadaan fasa setiap sel dan
+  mengintegrasikan transformasi secara langsung. Memorinya sebanding dengan jumlah sel,
+  bukan jumlah sel × langkah waktu.
+- **`ThermalTracker`** (tahap 1) hanya menyimpan Tpeak, t8/5 dan laju di 700 °C.
 
 ## Alur perhitungan
 
@@ -57,6 +75,55 @@ T(t) / t8/5 ─► Tpeak, t8/5, laju 700 °C ────┤
                                             ▼
      kekerasan: Maynier (tertimbang fraksi) dan Yurioka (langsung)
 ```
+
+## Model kinetik (tahap 2)
+
+Persamaan laju (bentuk umum seperti di dokumentasi COMSOL Metal Processing, dengan
+pilihan Li et al.: a = 0,4, Cr = 0):
+
+```
+dX/dt = fG · fC · fT · |Tu − T|^m · X^{0.4(1−X)} · (1−X)^{0.4X}
+```
+
+| | ferrite | pearlite | bainite |
+|---|---|---|---|
+| fG | 2^(0,41 G) | 2^(0,32 G) | 2^(0,29 G) |
+| 1/fC | exp(1 + 6,31C + 1,78Mn + 0,31Si + 1,12Ni + 2,70Cr + 4,06Mo) | exp(−4,25 + 4,12C + 4,36Mn + 0,44Si + 1,71Ni + 3,33Cr + 5,19√Mo) | exp(−10,23 + 10,18C + 0,85Mn + 0,55Ni + 0,90Cr + 0,36Mo) |
+| fT | exp(−27,5 kcal/RT) | sama | sama |
+| Tu, m | Ae3, 3 | Ae1, 3 | Bs, 2 |
+
+Sumber: M. V. Li, D. V. Niebuhr, L. L. Meekisho, D. G. Atteridge, *Metall. Mater.
+Trans. B* 29 (1998) 661–672. Koefisien dibaca dari gambar persamaan di dokumentasi
+COMSOL Metal Processing ("Phase Transformation Functions").
+- G: nomor ukuran butir austenit ASTM.
+- T dalam kelvin, waktu dalam detik.
+- Martensit: Koistinen–Marburger (1959), f = 1 − exp(−0,011 (Ms − T)).
+
+Pilihan implementasi (semuanya DEMO):
+- **Inkubasi:** dihitung dengan aturan aditivitas Scheil sampai X = 1 %, setelah itu
+  memakai persamaan laju.
+- **Reaksi bersamaan:** ferrite (T < Ae3), pearlite (T < Ae1) dan bainite (Ms < T < Bs)
+  berjalan bersamaan dan berebut austenit yang tersisa. Ferrite dibatasi oleh batas
+  para-ekuilibrium yang naik linear dari Ae3 ke Ae1.
+- **Saat pemanasan:** tidak ada reaksi. Di atas Ac1, produk berubah kembali menjadi
+  austenit secara linear sampai Ac3. Austenitisasi penuh mereset seluruh riwayat
+  transformasi, sehingga multi-pass ditangani dengan benar.
+- **Ukuran butir:** diambil dari suhu puncak siklus austenit lewat tabel DEMO:
+  ≥ 1400 °C → G 3, ≥ 1300 → 4, ≥ 1200 → 5, ≥ 1100 → 7, ≥ 1000 → 8, lainnya → 10.
+  Belum ada model kinetika pertumbuhan butir.
+- **Kekerasan:** Maynier, dari fraksi fasa dan laju pendinginan di 700 °C.
+
+### Pemilihan Bs (penting)
+
+| Bs | Nilai DH36 | Hasil |
+|---|---:|---|
+| `kirkaldy` (bawaan): 656 − 58C − 35Mn − 75Si − 15Ni − 34Cr − 41Mo | 575 °C | martensit dominan pada t8/5 < 3 s, bainit pada 5–20 s, ferrite pada > 30 s |
+| `steven_haynes`: 830 − 270C − 90Mn − 37Ni − 70Cr − 83Mo | 664 °C | hampir 100 % bainit bahkan pada t8/5 = 0,5 s; martensit tidak pernah terbentuk |
+
+Rumus Bs Kirkaldy–Venugopalan (1983) dikutip dari literatur sekunder dan **belum
+dicocokkan dengan paper aslinya**. Rumus ini dipilih sebagai bawaan karena milik
+keluarga model Kirkaldy/Li dan memberi perilaku CCT yang masuk akal untuk baja C-Mn.
+Dengan Bs Steven–Haynes, kinetika bainit Li menjadi terlalu cepat untuk baja ini.
 
 ## Model dan sumber
 
@@ -75,6 +142,9 @@ T(t) / t8/5 ─► Tpeak, t8/5, laju 700 °C ────┤
 | Kekerasan per fasa | Maynier, Jungmann & Dollet (1978), laju di 700 °C dalam K/h | koefisien dari source MAP_STEEL_HARDP (Cambridge) | literatur |
 | Kekerasan langsung | HM = 884C+294, HB = 145+130·tanh(2,65·CE_II−0,69) | Yurioka IX-2058-03 | sama seperti baris fraksi martensit |
 
+Baris Yurioka, pembagian bainite : ferrite+pearlite, dan pearlite C/0,77 hanya
+dipakai oleh model empiris (tahap 1).
+
 Setiap hasil membawa daftar `warnings` yang menyebut asumsi atau batas validitas yang
 terlampaui.
 
@@ -90,11 +160,15 @@ sertifikat pelat yang sebenarnya bila tersedia.
 
 ## Contoh hasil (komit di `results/`)
 
-| Kasus | Zona | t8/5 (s) | F | P | B | M | HV Maynier | HV Yurioka |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| EN 1011-2, SMAW 230 A × 24 V × 0,7, 2,5 mm/s, tebal 12 mm, fillet T | CGHAZ | 12,6 | 16,9 | 3,8 | 64,0 | 15,3 | 259 | 246 |
-| weldsim-cloud, box `upper_fillet` (radiation_suite/full_e08) | FZ | 2,2 | 0 | 0 | 29,3 | 70,7 | 374 | 358 |
-| weldsim-cloud, box `turn_end_centre` | FZ | 7,5 | 7,9 | 1,7 | 62,3 | 28,1 | 296 | 272 |
+| Kasus | Model | Zona | t8/5 (s) | F | P | B | M | HV |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| EN 1011-2, SMAW 230 A × 24 V × 0,7, 2,5 mm/s, tebal 12 mm, fillet T | kinetik | CGHAZ | 12,6 | 13,5 | 2,9 | 83,5 | 0 | 246 |
+| sama | empiris | CGHAZ | 12,6 | 16,9 | 3,8 | 64,0 | 15,3 | 259 (Maynier) / 246 (Yurioka) |
+| weldsim-cloud, box `upper_fillet` (radiation_suite/full_e08) | kinetik | FZ | 2,2 | 2,1 | 0 | 8,7 | 89,2 | 390 |
+| weldsim-cloud, box `turn_end_centre` | kinetik | FZ | 7,5 | 3,8 | 0,8 | 78,6 | 16,8 | 289 |
+
+Pada t8/5 12,6 s, kedua model memberi kekerasan yang sama (246 HV). Perbedaannya, model
+empiris memprediksi 15 % martensit, sedangkan model kinetik 0 %.
 
 Kurva weldsim berasal dari rata-rata volume "box ukur" pada mesh lama yang kasar. Kurva
 ini dipakai hanya untuk menguji alur data, bukan sebagai prediksi fisik. t8/5 box fillet
@@ -104,19 +178,22 @@ integrasi, misalnya dengan probe per sel pada mesh kaki las yang halus.
 ## Batasan
 
 - Hanya untuk baja karbon/paduan rendah (rentang Maynier: C 0,1–0,5 %, Mn ≤ 2 %, ...).
-- Tidak memodelkan: pertumbuhan butir austenit, dilusi filler di FZ, pengayaan karbon
-  di ICHAZ, tempering multi-pass, austenit sisa, pergeseran Ac1/Ac3 akibat pemanasan
-  cepat.
-- Titik dengan Tpeak antara Ac1 dan 800 °C tidak punya t8/5, sehingga ditandai
-  `incomplete` di `ThermalTracker`.
+- Tidak memodelkan:
+  - kinetika pertumbuhan butir (hanya tabel);
+  - dilusi filler di FZ;
+  - pengayaan karbon di ICHAZ;
+  - tempering martensit akibat pemanasan ulang di bawah Ac1;
+  - pergeseran Ac1/Ac3 akibat pemanasan cepat;
+  - ferrite acicular di logam las (model Li dibuat untuk baja tempa).
+- Model empiris: titik dengan Tpeak antara Ac1 dan 800 °C tidak punya t8/5, sehingga
+  ditandai `incomplete` di `ThermalTracker`. Model kinetik tidak punya batasan ini.
 - Akurasi fraksi fasa model empiris seperti ini umumnya ±10–15 % (lebih buruk di luar
   rentang data asal).
 
 ## Rencana berikutnya
 
-1. **Tahap 2:** TTT dari komposisi (Kirkaldy / Li et al.) dan aturan aditivitas Scheil
-   untuk menghasilkan diagram CCT dan fraksi fasa. Tahap ini menggantikan heuristik
-   bainite : ferrite+pearlite.
-2. **Adapter weldsim-cloud:** `ThermalTracker` dipasang di `accepted_observer`, lalu
+1. **Adapter weldsim-cloud:** `KineticTracker` dipasang di `accepted_observer`, lalu
    menghasilkan peta fasa penampang kaki las.
+2. Verifikasi rumus Bs Kirkaldy dari paper asli, lalu kalibrasi dengan data CCT/SH-CCT
+   DH36 dari literatur.
 3. Validasi dengan data kekerasan/metalografi DH36 bila tersedia.
