@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-from .composition import DH36_TYPICAL, Composition
+from .composition import PRESETS, Composition
 from .cooling import (ARC_EFFICIENCY, JOINT_FACTORS, heat_input_kJ_mm,
                       summarize_cycle, t85_en1011)
 from .transform import DH36_SOLIDUS_C, predict
@@ -53,14 +53,16 @@ def build_parser():
     p.add_argument("--thickness", type=float, default=12.0, help="plate thickness (mm)")
     p.add_argument("--preheat", type=float, default=20.0, help="preheat / interpass (C)")
     p.add_argument("--joint", default="bead_on_plate", choices=sorted(JOINT_FACTORS))
-    p.add_argument("--composition", help="JSON file with wt%% (default: DH36 typical DEMO)")
+    p.add_argument("--steel", default="dh36", choices=sorted(PRESETS),
+                   help="typical composition preset (DEMO), ignored with --composition")
+    p.add_argument("--composition", help="JSON file with wt%% (overrides --steel)")
     p.add_argument("--solidus", type=float, default=DH36_SOLIDUS_C)
     p.add_argument("--output", help="directory for report.json and figures")
     return p
 
 
 def run(args):
-    comp = DH36_TYPICAL
+    comp = PRESETS[args.steel]
     if args.composition:
         comp = Composition.from_dict(json.loads(Path(args.composition).read_text()))
     info = {}

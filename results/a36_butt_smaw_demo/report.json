@@ -1,0 +1,90 @@
+{
+  "status": "DEMO - not validated",
+  "model": "kinetic",
+  "composition": {
+    "C": 0.18,
+    "Si": 0.22,
+    "Mn": 0.85,
+    "P": 0.015,
+    "S": 0.01,
+    "Cu": 0.15,
+    "Ni": 0.05,
+    "Cr": 0.05,
+    "Mo": 0.01,
+    "V": 0.0,
+    "Nb": 0.0,
+    "Ti": 0.0,
+    "Al": 0.0,
+    "B": 0.0,
+    "N": 0.0,
+    "W": 0.0,
+    "As": 0.0,
+    "name": "A36 typical (DEMO)",
+    "provenance": "DEMO assumption: typical heat inside ASTM A36 plate limits; not a certificate",
+    "notes": [
+      "Replace with the mill certificate of the actual plate."
+    ]
+  },
+  "ce_iiw": 0.347,
+  "pcm": 0.24133333333333334,
+  "cooling": {
+    "heat_input_kJ_mm": 1.012,
+    "t85_3d_s": 4.8167307692307695,
+    "t85_2d_s": 10.474135440088755,
+    "transition_thickness_mm": 14.746294623674284,
+    "regime": "2D",
+    "t85_s": 10.474135440088755,
+    "rate700_K_s": 40.47610154081167,
+    "efficiency": 0.8,
+    "process": "SMAW",
+    "joint": "butt_between_runs",
+    "source": "EN 1011-2 Annex D"
+  },
+  "synthetic_cycle": {
+    "shape": "2D",
+    "t85_s": 10.474135440088755,
+    "peak_C": 1350.0
+  },
+  "result": {
+    "zone": "CGHAZ",
+    "peak_C": 1350.0,
+    "grain_size_ASTM": 4.0,
+    "t85_s": 10.474803885177938,
+    "rate700_K_s": 41.00905127508831,
+    "fractions": {
+      "ferrite": 0.08546828872499637,
+      "pearlite": 0.23134648221531828,
+      "bainite": 0.6831852290596854,
+      "martensite": 0.0,
+      "austenite": 0.0
+    },
+    "start_C": {
+      "ferrite": 671.9184011540116,
+      "pearlite": 636.2954573422913,
+      "bainite": 570.7570869254024,
+      "martensite": null
+    },
+    "hv_maynier": 226.72112724235396,
+    "critical": {
+      "Ac1": 720.307,
+      "Ac3": 814.7133940514785,
+      "Bs": 596.4499999999999,
+      "Ms": 435.45500000000004
+    },
+    "warnings": [
+      "Li (1998) kinetics with DEMO grain-size table and Andrews Ae1/Ae3",
+      "Bs from Kirkaldy-Venugopalan form quoted from secondary memory (unverified)"
+    ],
+    "tempering_P": null,
+    "temper_peak_C": null
+  },
+  "percent": {
+    "ferrite": 8.5,
+    "pearlite": 23.1,
+    "bainite": 68.3,
+    "martensite": 0.0,
+    "austenite": 0.0
+  },
+  "bs_model": "kirkaldy",
+  "cct_shape": "2D"
+}

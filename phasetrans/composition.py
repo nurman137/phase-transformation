@@ -81,3 +81,17 @@ DH36_TYPICAL = Composition(
                "not a certificate",
     notes=("Replace with the mill certificate of the actual plate.",),
 )
+
+
+# DEMO: typical ASTM A36 plate heat (thickness <= 20 mm). A36 limits for such
+# plates are C <= 0.25, P <= 0.04, S <= 0.05, Si <= 0.40, Cu >= 0.20 only when
+# copper steel is specified (limits as commonly reproduced; check the edition).
+# Not a mill certificate.
+A36_TYPICAL = Composition(
+    C=0.18, Si=0.22, Mn=0.85, P=0.015, S=0.010, Cu=0.15, Ni=0.05, Cr=0.05,
+    Mo=0.01, name="A36 typical (DEMO)",
+    provenance="DEMO assumption: typical heat inside ASTM A36 plate limits; not a certificate",
+    notes=("Replace with the mill certificate of the actual plate.",),
+)
+
+PRESETS = {"dh36": DH36_TYPICAL, "a36": A36_TYPICAL}

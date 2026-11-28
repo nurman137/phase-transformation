@@ -187,3 +187,12 @@ def test_tempering_reported_and_reset():
     assert r2.tempering_P > r1.tempering_P
     r3 = simulate_cycle(DH36_TYPICAL, np.concatenate((t1, t1[-1] + 1 + t2)), np.concatenate((T1, full)))
     assert r3.temper_peak_C is None                                  # history reset by re-austenitising
+
+
+@pytest.mark.parametrize("t85", [3.0, 10.0, 30.0, 100.0])
+def test_pearlite_carbon_balance(t85):
+    from phasetrans import A36_TYPICAL
+    t, T = rosenthal_curve(t85, shape="2D")
+    for comp in (A36_TYPICAL, DH36_TYPICAL):
+        f = simulate_cycle(comp, t, T).fractions
+        assert 0.0218 * f["ferrite"] + 0.77 * f["pearlite"] <= comp.C + 1e-9

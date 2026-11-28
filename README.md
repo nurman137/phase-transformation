@@ -39,6 +39,7 @@ python -m phasetrans --curve examples/weldsim_upper_fillet.csv --output results/
 ```
 
 Opsi lain:
+- `--steel a36` memakai komposisi A36 tipikal (DEMO); bawaannya `dh36`.
 - `--composition file.json` memakai komposisi lain (wt%, kunci `C`, `Si`, `Mn`, ...).
 - `--model empirical` memakai model tahap 1.
 - `--bs-model steven_haynes` memilih rumus Bs lain, atau Bs langsung dalam °C
@@ -106,6 +107,9 @@ Pilihan implementasi (semuanya DEMO):
 - **Reaksi bersamaan:** ferrite (T < Ae3), pearlite (T < Ae1) dan bainite (Ms < T < Bs)
   berjalan bersamaan dan berebut austenit yang tersisa. Ferrite dibatasi oleh batas
   para-ekuilibrium yang naik linear dari Ae3 ke Ae1.
+- **Neraca karbon (DEMO):** 0,0218·F + 0,77·P ≤ C. Pearlite tidak bisa memuat
+  karbon lebih banyak dari yang ada di baja. Tanpa batas ini, model menghasilkan
+  44–72 % pearlite untuk A36, jauh di atas proporsi kesetimbangan (sekitar 23 %).
 - **Saat pemanasan:** tidak ada reaksi. Di atas Ac1, produk berubah kembali menjadi
   austenit secara linear sampai Ac3. Austenitisasi penuh mereset seluruh riwayat
   transformasi, sehingga multi-pass ditangani dengan benar.
@@ -162,6 +166,24 @@ dipakai oleh model empiris (tahap 1).
 
 Setiap hasil membawa daftar `warnings` yang menyebut asumsi atau batas validitas yang
 terlampaui.
+
+## Komposisi A36 tipikal (DEMO)
+
+| C | Si | Mn | P | S | Cu | Ni | Cr | Mo |
+|---|---|---|---|---|---|---|---|---|
+| 0,18 | 0,22 | 0,85 | 0,015 | 0,010 | 0,15 | 0,05 | 0,05 | 0,01 |
+
+Komposisi ini berada di dalam batas ASTM A36 untuk pelat ≤ 3/4 in: C ≤ 0,25, P ≤ 0,04,
+S ≤ 0,05, Si ≤ 0,40 (batas seperti yang umum dikutip; cek edisi standar). Hasilnya:
+CE_IIW = 0,347, Ac1 = 720 °C, Ac3 = 815 °C, Bs (Kirkaldy) = 596 °C, Ms = 435 °C.
+
+Contoh butt joint pelat 10 mm (`results/a36_butt_smaw_demo`): SMAW 110 A × 23 V,
+2 mm/s, η 0,8, menghasilkan 1,01 kJ/mm dan t8/5 = 10,5 s (EN 1011-2, 2D). Hasilnya
+F 8,5 % / P 23,1 % / B 68,3 % / M 0 %, sekitar 227 HV. Parameter las ini contoh, bukan
+WPS.
+
+Komposisi A36 mirip AISI 1018/1020. Diagram CCT/TTT baja tersebut (misalnya ASM
+*Atlas of Time-Temperature Diagrams*) bisa dipakai untuk mengkalibrasi Bs dan kinetika.
 
 ## Komposisi DH36 tipikal (DEMO)
 

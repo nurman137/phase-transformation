@@ -30,6 +30,7 @@ Implementation choices (DEMO, documented in the README):
 * Ferrite: T < Ae3, X = F / F_max, F capped by a linear para-equilibrium
   limit between Ae3 and Ae1. Pearlite: T < Ae1. Bainite: Ms < T < Bs.
   Reactions run concurrently down to Ms and compete for the austenite left.
+  Pearlite is capped by the carbon balance 0.0218 F + 0.77 P <= C (DEMO).
   Pearlite and bainite X are measured against the austenite still available.
 * No reaction while heating. Heating above Ac1 converts products back to
   austenite linearly between Ac1 and Ac3.
@@ -305,6 +306,12 @@ class KineticTracker:
             self.start_t[name][newly] = t
             incs[name] = np.clip(inc, 0, None)
         incs["ferrite"] = np.minimum(incs["ferrite"], np.clip(F_cap - self.F, 0, None))
+        F_carbon = (m.composition.C - EUTECTOID_C * self.P) / FERRITE_C
+        incs["ferrite"] = np.minimum(incs["ferrite"], np.clip(F_carbon - self.F, 0, None))
+        # carbon mass balance: 0.0218 F + 0.77 P <= C (pearlite cannot hold more
+        # carbon than the steel has; bainite/martensite carbon ignored)
+        P_cap = (m.composition.C - FERRITE_C * (self.F + incs["ferrite"])) / EUTECTOID_C
+        incs["pearlite"] = np.minimum(incs["pearlite"], np.clip(P_cap - self.P, 0, None))
         total = incs["ferrite"] + incs["pearlite"] + incs["bainite"]
         scale = np.where(total > A, A / np.maximum(total, 1e-30), 1.0)
         self.F = self.F + incs["ferrite"] * scale

@@ -163,3 +163,13 @@ def test_cli_curve(tmp_path):
     f.write_text("time_s,temp_C\n" + "\n".join(f"{a},{b}" for a, b in zip(t[::10], T[::10])))
     assert main(["--curve", str(f), "--output", str(tmp_path / "o")]) == 0
     assert (tmp_path / "o" / "cooling_curve.png").exists()
+
+
+def test_a36_preset_and_cli(tmp_path, capsys):
+    from phasetrans import A36_TYPICAL, PRESETS
+    assert PRESETS["a36"] is A36_TYPICAL
+    assert A36_TYPICAL.C <= 0.25 and A36_TYPICAL.Si <= 0.40
+    assert main(["--t85", "10", "--steel", "a36", "--output", str(tmp_path)]) == 0
+    rep = json.loads((tmp_path / "report.json").read_text())
+    assert rep["composition"]["name"].startswith("A36")
+    assert "A36" in capsys.readouterr().out
