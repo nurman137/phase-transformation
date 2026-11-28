@@ -41,7 +41,8 @@ python -m phasetrans --curve examples/weldsim_upper_fillet.csv --output results/
 Opsi lain:
 - `--composition file.json` memakai komposisi lain (wt%, kunci `C`, `Si`, `Mn`, ...).
 - `--model empirical` memakai model tahap 1.
-- `--bs-model steven_haynes` memilih rumus Bs lain (lihat bagian Bs di bawah).
+- `--bs-model steven_haynes` memilih rumus Bs lain, atau Bs langsung dalam °C
+  (misalnya `--bs-model 531`). Lihat bagian Bs di bawah.
 - `--shape 2D|3D` menentukan bentuk kurva sintetis untuk `--t85`.
 - `--output` menulis `report.json`, `cct.png`, `ttt.png`, `phase_vs_t85.png`, dan
   `cooling_curve.png`.
@@ -111,7 +112,17 @@ Pilihan implementasi (semuanya DEMO):
 - **Ukuran butir:** diambil dari suhu puncak siklus austenit lewat tabel DEMO:
   ≥ 1400 °C → G 3, ≥ 1300 → 4, ≥ 1200 → 5, ≥ 1100 → 7, ≥ 1000 → 8, lainnya → 10.
   Belum ada model kinetika pertumbuhan butir.
-- **Kekerasan:** Maynier, dari fraksi fasa dan laju pendinginan di 700 °C.
+- **Kekerasan:** Maynier, dari fraksi fasa dan laju pendinginan di 700 °C
+  (as-quenched).
+- **Indikator tempering** (pelunakan belum diterapkan):
+  - parameter Hollomon–Jaffe P = T(18 + log t_jam) untuk martensit, dijumlahkan dengan
+    waktu ekuivalen pada 100 °C ≤ T < Ac1;
+  - suhu puncak pemanasan ulang di bawah Ac1.
+
+  Keduanya dilaporkan di `KineticResult.tempering_P` / `temper_peak_C`, serta di
+  `KineticTracker.hj_P` / `temper_peak`.
+- **Martensit:** konstanta Koistinen–Marburger α = 0,011, terkonfirmasi di Oldenburg
+  dkk., 6th European LS-DYNA Users' Conference.
 
 ### Pemilihan Bs (penting)
 
@@ -121,7 +132,11 @@ Pilihan implementasi (semuanya DEMO):
 | `steven_haynes`: 830 − 270C − 90Mn − 37Ni − 70Cr − 83Mo | 664 °C | hampir 100 % bainit bahkan pada t8/5 = 0,5 s; martensit tidak pernah terbentuk |
 
 Rumus Bs Kirkaldy–Venugopalan (1983) dikutip dari literatur sekunder dan **belum
-dicocokkan dengan paper aslinya**. Rumus ini dipilih sebagai bawaan karena milik
+dicocokkan dengan paper aslinya**. Sumber sekunder bahkan berbeda versi: ada yang
+menulis −35Mn −75Si (575 °C untuk DH36) dan ada yang −75Mn −35Si (531 °C). Pada peta las
+weldsim-cloud, kandungan martensit fillet atas berubah 0 / 23 / 73 % untuk Bs 664 /
+575 / 531 °C (lihat `docs/phase_map.md` di weldsim-cloud). Bs perlu dikalibrasi dengan
+data CCT atau dilatometri DH36. Rumus ini dipilih sebagai bawaan karena milik
 keluarga model Kirkaldy/Li dan memberi perilaku CCT yang masuk akal untuk baja C-Mn.
 Dengan Bs Steven–Haynes, kinetika bainit Li menjadi terlalu cepat untuk baja ini.
 

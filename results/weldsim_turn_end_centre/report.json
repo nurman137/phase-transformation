@@ -63,8 +63,11 @@
     "warnings": [
       "Li (1998) kinetics with DEMO grain-size table and Andrews Ae1/Ae3",
       "Bs from Kirkaldy-Venugopalan form quoted from secondary memory (unverified)",
-      "FZ: base-metal composition used; filler dilution not modelled"
-    ]
+      "FZ: base-metal composition used; filler dilution not modelled",
+      "martensite reheated to 455 C (HJ P = 11249); hardness shown is as-quenched"
+    ],
+    "tempering_P": 11249.402404436549,
+    "temper_peak_C": 455.2875
   },
   "percent": {
     "ferrite": 3.8,

@@ -21,6 +21,15 @@ def read_curve(path):
     return t, T
 
 
+def _bs_arg(text):
+    if text in ("kirkaldy", "steven_haynes"):
+        return text
+    try:
+        return float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError("use kirkaldy, steven_haynes or a temperature in C")
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="phasetrans",
                                 description="Weld HAZ phase prediction (DEMO, not validated)")
@@ -30,8 +39,8 @@ def build_parser():
     src.add_argument("--weld", action="store_true", help="analytic t8/5 from weld parameters (EN 1011-2)")
     p.add_argument("--model", default="kinetic", choices=("kinetic", "empirical"),
                    help="kinetic = Li (1998) TTT + additivity (stage 2); empirical = Yurioka (stage 1)")
-    p.add_argument("--bs-model", default="kirkaldy", choices=("kirkaldy", "steven_haynes"),
-                   help="bainite start used by the kinetic model")
+    p.add_argument("--bs-model", default="kirkaldy", type=_bs_arg,
+                   help="bainite start for the kinetic model: kirkaldy, steven_haynes or a value in C")
     p.add_argument("--shape", choices=("2D", "3D"),
                    help="synthetic cycle shape for --t85 (default 3D; --weld uses its regime)")
     p.add_argument("--rate700", type=float, help="cooling rate at 700 C (K/s), with --t85 (empirical)")

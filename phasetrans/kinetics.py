@@ -35,6 +35,14 @@ Implementation choices (DEMO, documented in the README):
   austenite linearly between Ac1 and Ac3.
 * Austenite grain size from the peak temperature of the current austenite
   cycle via a DEMO lookup table (no grain-growth kinetics).
+
+Tempering indicators (no hardness change is applied):
+* Hollomon-Jaffe parameter P = T (C + log10 t), T in K, t in h, C = 18
+  (Grange & Baughman: C = 18 adequate for carbon and alloy steels),
+  accumulated over the whole history after martensite has formed by the
+  equivalent-time additivity rule (Nehrenberg), for 100 C <= T < Ac1.
+* Tempering peak: highest temperature reached on a later reheat while
+  martensite is present and the cell stays below Ac1.
 """
 from dataclasses import asdict, dataclass, field, replace
 from math import sqrt
@@ -50,6 +58,8 @@ A_LI = 0.4
 X_START = 0.01
 X_FINISH = 0.99
 KM_ALPHA = 0.011
+HJ_C = 18.0
+HJ_T_MIN_C = 100.0
 EUTECTOID_C = 0.77
 FERRITE_C = 0.0218
 PRODUCTS = ("ferrite", "pearlite", "bainite", "martensite")
@@ -97,10 +107,12 @@ class LiModel:
         c = composition
         self.composition = c
         crit = critical_temperatures(c)
-        if bs_model == "kirkaldy":
+        if isinstance(bs_model, (int, float)) and not isinstance(bs_model, bool):
+            crit = replace(crit, Bs=float(bs_model))
+        elif bs_model == "kirkaldy":
             crit = replace(crit, Bs=bs_kirkaldy(c))
         elif bs_model != "steven_haynes":
-            raise ValueError("bs_model must be 'kirkaldy' or 'steven_haynes'")
+            raise ValueError("bs_model must be 'kirkaldy', 'steven_haynes' or a temperature in C")
         self.bs_model = bs_model
         self.crit = crit
         self.Ae1, self.Ae3, self.Bs, self.Ms = crit.Ac1, crit.Ac3, crit.Bs, crit.Ms
@@ -164,6 +176,9 @@ class KineticTracker:
         self.A_ms, self.M_base, self.Tmin = z(np.nan), z(), z(np.inf)
         self.start_T = {k: z(np.nan) for k in PRODUCTS}
         self.start_t = {k: z(np.nan) for k in PRODUCTS}
+        self.hj_P = z(np.nan)            # Hollomon-Jaffe parameter of present martensite
+        self.temper_peak = z(np.nan)     # highest reheat temperature below Ac1
+        self._Tmin_M = z(np.inf)
         self.t, self.T = None, None
 
     @property
@@ -232,9 +247,30 @@ class KineticTracker:
             self.start_T[k][full] = np.nan
             self.start_t[k][full] = np.nan
 
+    def _temper(self, T, dt):
+        m = self.m
+        has_m = self.M > 1e-6
+        gone = ~has_m
+        self.hj_P[gone] = np.nan
+        self.temper_peak[gone] = np.nan
+        self._Tmin_M[gone] = np.inf
+        if not np.any(has_m):
+            return
+        self._Tmin_M = np.where(has_m, np.minimum(self._Tmin_M, T), self._Tmin_M)
+        reheat = has_m & (T > self._Tmin_M + 5.0) & (T < m.Ae1)
+        self.temper_peak = np.where(reheat, np.fmax(self.temper_peak, T), self.temper_peak)
+        act = has_m & (T >= HJ_T_MIN_C) & (T < m.Ae1)
+        if np.any(act):
+            TK = T[act] + 273.15
+            P0 = self.hj_P[act]
+            with np.errstate(over="ignore"):
+                teq = np.where(np.isfinite(P0), 10.0 ** (np.nan_to_num(P0) / TK - HJ_C), 0.0)
+            self.hj_P[act] = TK * (HJ_C + np.log10(teq + dt / 3600.0))
+
     def _substep(self, T, dt, t, cooling):
         m = self.m
         self._austenitise(T)
+        self._temper(T, dt)
         self.S["ferrite"][T >= m.Ae3] = 0.0
         self.S["pearlite"][T >= m.Ae1] = 0.0
         self.S["bainite"][T >= m.Bs] = 0.0
@@ -304,6 +340,8 @@ class KineticResult:
     hv_maynier: float | None
     critical: dict
     warnings: list = field(default_factory=list)
+    tempering_P: float | None = None
+    temper_peak_C: float | None = None
 
     def to_dict(self):
         return asdict(self)
@@ -330,6 +368,8 @@ def simulate_cycle(composition, time_s, temp_C, solidus_C=DH36_SOLIDUS_C,
     warnings = ["Li (1998) kinetics with DEMO grain-size table and Andrews Ae1/Ae3"]
     if m.bs_model == "kirkaldy":
         warnings.append("Bs from Kirkaldy-Venugopalan form quoted from secondary memory (unverified)")
+    elif not isinstance(m.bs_model, str):
+        warnings.append(f"Bs set explicitly to {m.Bs:.0f} C")
     zone = zone_of(cs.peak_C, m.crit, solidus_C)
     if zone == "FZ":
         warnings.append("FZ: base-metal composition used; filler dilution not modelled")
@@ -343,8 +383,12 @@ def simulate_cycle(composition, time_s, temp_C, solidus_C=DH36_SOLIDUS_C,
     if fr["austenite"] > 0.01:
         warnings.append(f"{100*fr['austenite']:.1f} % austenite left at end of curve")
     G = float(m.grain_size(np.array([tr.peak_aus[0]]))[0]) if np.isfinite(tr.peak_aus[0]) else float("nan")
+    fin = lambda a: float(a[0]) if np.isfinite(a[0]) else None  # noqa: E731
+    P, tp = fin(tr.hj_P), fin(tr.temper_peak)
+    if tp is not None:
+        warnings.append(f"martensite reheated to {tp:.0f} C (HJ P = {P:.0f}); hardness shown is as-quenched")
     return KineticResult(zone, cs.peak_C, G, cs.t85_s, cs.rate700_K_s, fr, starts, hv,
-                         m.crit.to_dict(), warnings)
+                         m.crit.to_dict(), warnings, P, tp)
 
 
 def rosenthal_curve(t85_s, peak_C=1350.0, preheat_C=20.0, shape="3D", n=600):

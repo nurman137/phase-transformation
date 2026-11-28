@@ -41,19 +41,19 @@
     "t85_s": 2.224393480145043,
     "rate700_K_s": 156.26000000000033,
     "fractions": {
-      "ferrite": 0.020603209485173482,
+      "ferrite": 0.020561574132130434,
       "pearlite": 0.0,
-      "bainite": 0.08729608246067769,
-      "martensite": 0.8921007080541488,
-      "austenite": 1.1102230246251565e-16
+      "bainite": 0.08976308996476297,
+      "martensite": 0.8896753359031065,
+      "austenite": 0.0
     },
     "start_C": {
       "ferrite": 609.734,
       "pearlite": null,
       "bainite": 509.40599999999995,
-      "martensite": 434.915
+      "martensite": 431.28156637584453
     },
-    "hv_maynier": 390.05728479134183,
+    "hv_maynier": 389.8082320522495,
     "critical": {
       "Ac1": 716.75,
       "Ac3": 831.187855048489,
@@ -63,14 +63,17 @@
     "warnings": [
       "Li (1998) kinetics with DEMO grain-size table and Andrews Ae1/Ae3",
       "Bs from Kirkaldy-Venugopalan form quoted from secondary memory (unverified)",
-      "FZ: base-metal composition used; filler dilution not modelled"
-    ]
+      "FZ: base-metal composition used; filler dilution not modelled",
+      "martensite reheated to 630 C (HJ P = 13077); hardness shown is as-quenched"
+    ],
+    "tempering_P": 13076.623206416465,
+    "temper_peak_C": 629.734
   },
   "percent": {
     "ferrite": 2.1,
     "pearlite": 0.0,
-    "bainite": 8.7,
-    "martensite": 89.2,
+    "bainite": 9.0,
+    "martensite": 89.0,
     "austenite": 0.0
   },
   "bs_model": "kirkaldy",

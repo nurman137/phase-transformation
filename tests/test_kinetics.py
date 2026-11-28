@@ -142,3 +142,48 @@ def test_substep_refinement_converged(monkeypatch):
     for a, b in zip(coarse, fine):
         for k in a["fractions"]:
             assert a["fractions"][k] == pytest.approx(b["fractions"][k], abs=0.01)
+
+
+def test_numeric_bs_override():
+    m = LiModel(DH36_TYPICAL, bs_model=531.0)
+    assert m.Bs == 531.0
+    with pytest.raises(ValueError):
+        LiModel(DH36_TYPICAL, bs_model="unknown")
+    t, T = rosenthal_curve(2.0, shape="2D")
+    low = simulate_cycle(DH36_TYPICAL, t, T, bs_model=531.0)
+    std = simulate_cycle(DH36_TYPICAL, t, T)
+    assert low.fractions["martensite"] > std.fractions["martensite"]
+
+
+def test_hollomon_jaffe_isothermal():
+    # martensite then an isothermal hold: P must equal T (18 + log10 t_h)
+    from phasetrans.kinetics import HJ_C
+    m = LiModel(DH36_TYPICAL)
+    tr = KineticTracker(m, (1,))
+    tr.update(0.0, np.array([20.0]))
+    tr.update(10.0, np.array([1350.0]))
+    tr.update(10.0 + 1e-6, np.array([25.0]))          # instant quench: ~100 % M
+    assert tr.M[0] > 0.9
+    # the near-instant quench contributes a negligible equivalent time (< 1 s at 100 C)
+    assert 10 ** (tr.hj_P[0] / 373.15 - HJ_C) * 3600 < 1.0
+    tr.update(20.0, np.array([25.0]))
+    tr.update(20.0 + 1e-6, np.array([600.0]))
+    hold = 3600.0
+    for ti in np.linspace(20.0 + 1e-6, 20.0 + hold, 200)[1:]:
+        tr.update(ti, np.array([600.0]))
+    expected = 873.15 * (HJ_C + np.log10(1.0))
+    assert tr.hj_P[0] == pytest.approx(expected, rel=2e-3)
+    assert tr.temper_peak[0] == pytest.approx(600.0)
+
+
+def test_tempering_reported_and_reset():
+    t1, T1 = rosenthal_curve(1.0, shape="2D")
+    t2 = np.linspace(0, 600, 601)
+    reheat = 20 + 630 * np.exp(-((t2 - 30) / 15) ** 2)          # below Ac1
+    full = 20 + 1330 * np.exp(-((t2 - 30) / 15) ** 2)           # re-austenitises
+    r1 = simulate_cycle(DH36_TYPICAL, t1, T1)
+    r2 = simulate_cycle(DH36_TYPICAL, np.concatenate((t1, t1[-1] + 1 + t2)), np.concatenate((T1, reheat)))
+    assert r1.temper_peak_C is None and r2.temper_peak_C == pytest.approx(650, abs=1)
+    assert r2.tempering_P > r1.tempering_P
+    r3 = simulate_cycle(DH36_TYPICAL, np.concatenate((t1, t1[-1] + 1 + t2)), np.concatenate((T1, full)))
+    assert r3.temper_peak_C is None                                  # history reset by re-austenitising

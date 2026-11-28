@@ -74,7 +74,9 @@
     "warnings": [
       "Li (1998) kinetics with DEMO grain-size table and Andrews Ae1/Ae3",
       "Bs from Kirkaldy-Venugopalan form quoted from secondary memory (unverified)"
-    ]
+    ],
+    "tempering_P": null,
+    "temper_peak_C": null
   },
   "percent": {
     "ferrite": 13.5,
